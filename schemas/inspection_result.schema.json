@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/inspection_result.schema.json",
+  "title": "Industrial Inspection Result",
+  "type": "object",
+  "required": ["schema_version", "inspection", "visual_findings", "risk_assessment", "recommended_action", "evidence", "review"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "inspection": {
+      "type": "object",
+      "required": ["inspection_id", "timestamp", "station", "roi_type"],
+      "properties": {
+        "inspection_id": {"type": "string"},
+        "asset_id": {"type": "string"},
+        "product_model": {"type": "string"},
+        "timestamp": {"type": "string", "format": "date-time"},
+        "station": {"type": "string"},
+        "camera_id": {"type": "string"},
+        "roi_type": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "image_quality": {
+      "type": "object",
+      "properties": {
+        "status": {"type": "string", "enum": ["pass", "warning", "fail"]},
+        "issues": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    },
+    "visual_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["defect", "location", "measurements"],
+        "properties": {
+          "defect": {"type": "string"},
+          "defect_code": {"type": "string"},
+          "location": {"type": "string"},
+          "bbox": {
+            "type": "array",
+            "items": {"type": "number"},
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "mask_id": {"type": "string"},
+          "measurements": {
+            "type": "object",
+            "properties": {
+              "length_mm": {"type": ["number", "null"]},
+              "max_width_mm": {"type": ["number", "null"]},
+              "area_mm2": {"type": ["number", "null"]},
+              "orientation_deg": {"type": ["number", "null"]},
+              "distance_to_critical_edge_mm": {"type": ["number", "null"]}
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "risk_assessment": {
+      "type": "object",
+      "required": ["severity", "risk", "reason"],
+      "properties": {
+        "severity": {"type": "string", "enum": ["L0", "L1", "L2", "L3", "REVIEW"]},
+        "risk": {"type": "string"},
+        "reason": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "recommended_action": {
+      "type": "object",
+      "required": ["action", "maintenance", "escalation"],
+      "properties": {
+        "action": {"type": "string"},
+        "maintenance": {"type": "string"},
+        "escalation": {"type": "string"},
+        "deadline": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "models": {"type": "array", "items": {"type": "object"}},
+        "rule_ids": {"type": "array", "items": {"type": "string"}},
+        "similar_cases": {"type": "array", "items": {"type": "object"}},
+        "references": {"type": "array", "items": {"type": "object"}},
+        "conflicts": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    },
+    "review": {
+      "type": "object",
+      "required": ["human_review_required", "reason"],
+      "properties": {
+        "human_review_required": {"type": "boolean"},
+        "reason": {"type": "string"},
+        "review_queue": {"type": "string"}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

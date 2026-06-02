@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "inspection": {
+    "inspection_id": "INSP-20260601-0001",
+    "asset_id": "PUMP-03",
+    "product_model": "A12",
+    "timestamp": "2026-06-01T08:30:00Z",
+    "station": "seal_surface_inspection",
+    "camera_id": "CAM-SEAL-01",
+    "roi_type": "seal_surface"
+  },
+  "image_quality": {
+    "status": "pass",
+    "issues": []
+  },
+  "visual_findings": [
+    {
+      "defect": "crack",
+      "defect_code": "CRACK_LINEAR",
+      "location": "seal_surface",
+      "bbox": [312, 145, 428, 171],
+      "mask_id": "mask_001",
+      "measurements": {
+        "length_mm": 23.4,
+        "max_width_mm": 0.18,
+        "area_mm2": 3.9,
+        "orientation_deg": 7.5,
+        "distance_to_critical_edge_mm": 2.6
+      }
+    }
+  ],
+  "risk_assessment": {
+    "severity": "L3",
+    "risk": "High seal failure risk",
+    "reason": "Crack is located on the seal surface and measured length exceeds the 20 mm L3 threshold."
+  },
+  "recommended_action": {
+    "action": "Immediate reinspection and hold",
+    "maintenance": "Replace sealing component and inspect adjacent sealing area",
+    "escalation": "Engineer approval required before release",
+    "deadline": "immediate"
+  },
+  "evidence": {
+    "models": [
+      {
+        "name": "crack-seg-v3",
+        "type": "detector_segmenter",
+        "score": 0.91
+      },
+      {
+        "name": "seal-patchcore-v2",
+        "type": "anomaly_detector",
+        "score": 0.87
+      }
+    ],
+    "rule_ids": ["SEAL_CRACK_L3_LENGTH_20MM"],
+    "similar_cases": [
+      {
+        "case_id": "CASE-2025-0788",
+        "defect": "crack",
+        "severity": "L3",
+        "final_action": "replace_sealing_component"
+      }
+    ],
+    "references": [
+      {
+        "document_id": "SOP-SEAL-CRACK-002",
+        "document_type": "SOP",
+        "version": "2026.05"
+      }
+    ],
+    "conflicts": []
+  },
+  "review": {
+    "human_review_required": true,
+    "reason": "L3 defects require engineering approval.",
+    "review_queue": "engineering_quality"
+  }
+}

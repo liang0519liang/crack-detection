@@ -1,0 +1,76 @@
+schema_version: 1.0
+rule_set_id: seal_surface_crack_rules_v1
+units:
+  length: mm
+  area: mm2
+rules:
+  - id: IMAGE_QUALITY_FAIL_RECAPTURE
+    priority: 1000
+    when:
+      image_quality_status: fail
+    then:
+      severity: REVIEW
+      risk: Image evidence is insufficient for automated disposition
+      action: Recapture image before defect disposition
+      maintenance: None until valid image is captured
+      escalation: Quality technician review required if recapture fails
+      human_review_required: true
+
+  - id: SEAL_CRACK_L3_LENGTH_20MM
+    priority: 900
+    when:
+      defect: crack
+      location: seal_surface
+      min_length_mm: 20.0
+    then:
+      severity: L3
+      risk: High seal failure risk
+      action: Immediate reinspection and hold
+      maintenance: Replace sealing component and inspect adjacent sealing area
+      escalation: Engineer approval required before release
+      deadline: immediate
+      human_review_required: true
+
+  - id: SEAL_CRACK_L2_LENGTH_10MM
+    priority: 800
+    when:
+      defect: crack
+      location: seal_surface
+      min_length_mm: 10.0
+      max_length_mm: 19.999
+    then:
+      severity: L2
+      risk: Seal failure risk
+      action: Reinspect within 24 hours
+      maintenance: Inspect and prepare sealing component replacement
+      escalation: Escalate if crack growth is observed or length exceeds 20 mm
+      deadline: 24h
+      human_review_required: true
+
+  - id: SEAL_CRACK_L1_LENGTH_LT_10MM
+    priority: 700
+    when:
+      defect: crack
+      location: seal_surface
+      max_length_mm: 9.999
+    then:
+      severity: L1
+      risk: Low current risk with potential propagation
+      action: Clean surface and recheck at next scheduled inspection
+      maintenance: No immediate replacement unless growth is observed
+      escalation: Escalate if length reaches 10 mm or repeated occurrence is observed
+      deadline: next_scheduled_inspection
+      human_review_required: false
+
+  - id: UNKNOWN_ANOMALY_HIGH_SCORE
+    priority: 600
+    when:
+      known_defect_detected: false
+      min_anomaly_score: 0.85
+    then:
+      severity: REVIEW
+      risk: Unknown visual anomaly detected
+      action: Human review required before release
+      maintenance: Determine action after defect classification
+      escalation: Engineering review required for repeated unknown anomaly cluster
+      human_review_required: true
