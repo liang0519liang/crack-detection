@@ -1,0 +1,59 @@
+schema_version: 1.0
+language: en
+classes:
+  crack:
+    display_name: Crack
+    aliases:
+      - linear crack
+      - hairline crack
+      - fracture
+      - fissure
+    output_code: CRACK_LINEAR
+    requires_segmentation: true
+    measurement_fields:
+      - length_mm
+      - max_width_mm
+      - area_mm2
+      - orientation_deg
+      - distance_to_critical_edge_mm
+  scratch:
+    display_name: Scratch
+    aliases:
+      - abrasion
+      - score mark
+      - surface scratch
+    output_code: SCRATCH_SURFACE
+    requires_segmentation: false
+  pit:
+    display_name: Pit
+    aliases:
+      - pitting
+      - pinhole
+      - cavity
+    output_code: PIT_SURFACE
+    requires_segmentation: true
+  corrosion:
+    display_name: Corrosion
+    aliases:
+      - rust
+      - oxidation
+    output_code: CORROSION_SURFACE
+    requires_segmentation: true
+false_positive_types:
+  reflection_line:
+    display_name: Reflection line
+  oil_streak:
+    display_name: Oil streak
+  machining_mark:
+    display_name: Machining mark
+  dust_or_fiber:
+    display_name: Dust or fiber
+  edge_shadow:
+    display_name: Edge shadow
+  compression_artifact:
+    display_name: Compression artifact
+severity_levels:
+  L0: No defect or acceptable cosmetic indication
+  L1: Low-risk defect requiring monitoring
+  L2: Medium-risk defect requiring scheduled reinspection or repair planning
+  L3: High-risk defect requiring hold, immediate review, or engineer approval

@@ -1,0 +1,97 @@
+schema_version: 1.0
+environment: production_example
+
+capture:
+  station_id: seal_surface_inspection
+  camera_id: CAM-SEAL-01
+  roi_type: seal_surface
+  pixel_size_mm: 0.025
+  save_original_image: true
+  save_roi_image: true
+
+image_quality:
+  blur:
+    method: laplacian_variance
+    min_score: 120.0
+  exposure:
+    max_overexposed_ratio: 0.02
+    max_underexposed_ratio: 0.05
+  roi_alignment:
+    max_shift_px: 12
+  on_fail: recapture
+
+preprocessing:
+  normalize_illumination: true
+  contrast_enhancement: clahe
+  optional_line_enhancement: true
+  tiling:
+    enabled: true
+    tile_size_px: 1024
+    overlap_px: 128
+
+models:
+  detector:
+    type: yolo_seg
+    model_id: crack-seg-v3
+    weights_uri: s3://models/crack-seg-v3.pt
+    confidence_threshold: 0.35
+    nms_iou_threshold: 0.5
+  anomaly:
+    type: patchcore
+    model_id: seal-patchcore-v2
+    weights_uri: s3://models/seal-patchcore-v2.onnx
+    threshold: 0.85
+  embedding:
+    type: vision_encoder
+    model_id: roi-embedding-v1
+    vector_dimension: 768
+
+measurement:
+  crack_skeletonization: true
+  min_connected_component_area_px: 8
+  require_calibration_for_size_based_severity: true
+  critical_zones:
+    - id: seal_surface
+      mask_uri: s3://config/zones/seal_surface_mask.png
+
+retrieval:
+  image_cases:
+    vector_store: qdrant
+    collection: roi_cases_v1
+    top_k: 5
+    filters:
+      review_status: approved
+      roi_type: seal_surface
+  documents:
+    index: maintenance_docs_v1
+    top_k: 6
+    filters:
+      approval_status: approved
+      station_scope: seal_surface_inspection
+
+rules:
+  file: configs/severity_rules.yaml
+  default_on_missing_measurement: REVIEW
+
+reporting:
+  provider: multimodal_api
+  model: mimo-v2.5
+  output_schema: schemas/inspection_result.schema.json
+  require_json_schema_validation: true
+  max_retries: 2
+  hard_constraints:
+    - do_not_invent_thresholds
+    - obey_rule_engine_severity
+    - require_human_review_on_conflict
+
+storage:
+  save_masks: true
+  save_heatmaps: true
+  save_annotated_images: true
+  retention_days: 365
+
+monitoring:
+  log_model_versions: true
+  log_rule_ids: true
+  log_retrieved_references: true
+  drift_monitoring_enabled: true
